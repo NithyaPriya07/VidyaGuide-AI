@@ -36,8 +36,11 @@ export default function RegisterPage() {
       await register(form);
       navigate('/profile');
     } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed. Please check your details.';
-      setError(msg);
+      if (!err.response) {
+        setError('Cannot reach backend server. Verify VITE_API_BASE_URL, backend status, and CORS settings.');
+      } else {
+        setError(err.response.data?.message || 'Registration failed. Please check your details.');
+      }
     } finally {
       setSubmitting(false);
     }

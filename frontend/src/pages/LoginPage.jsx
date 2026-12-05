@@ -19,7 +19,11 @@ export default function LoginPage() {
       await login(email, password);
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Unable to sign in. Please verify your credentials.');
+      if (!err.response) {
+        setError('Cannot reach backend server. Verify VITE_API_BASE_URL, backend status, and CORS settings.');
+      } else {
+        setError(err.response.data?.message || 'Unable to sign in. Please verify your credentials.');
+      }
     } finally {
       setSubmitting(false);
     }
