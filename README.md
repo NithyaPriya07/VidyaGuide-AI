@@ -1,6 +1,8 @@
 # VidyaGuide AI – Your Personal AI Career Mentor
 
-VidyaGuide AI is a full-stack AI-powered career development platform built with **React.js**, **Tailwind CSS**, **Spring Boot (Java 17)**, **MySQL 8**, **Apache PDFBox**, **OpenPDF**, and **Google Gemini AI**.
+VidyaGuide AI is a full-stack, AI-powered career development platform designed to help students, freshers, and job seekers plan their careers, build professional resumes, identify skill gaps, and achieve their career goals.
+
+Built using **React.js, Tailwind CSS, Spring Boot (Java 17), MySQL 8, Apache PDFBox, OpenPDF, and Google Gemini AI**, the platform provides personalized career guidance through AI-powered resume analysis, skill gap identification, career roadmaps, and an interactive AI career mentor.
 
 ---
 
@@ -8,144 +10,315 @@ VidyaGuide AI is a full-stack AI-powered career development platform built with 
 
 ```text
 vidyaGuide-AI/
-├── backend/                  # Spring Boot REST API (Java 17, Spring Security, JWT, JPA)
+├── backend/                  # Spring Boot REST API
 │   ├── src/main/java/com/vidyaguide/
 │   │   ├── config/           # CORS & Security configuration
-│   │   ├── controller/       # REST endpoints for all modules
-│   │   ├── dto/              # Request/Response DTOs
-│   │   ├── entity/           # JPA Entities mapped to MySQL 8 tables
+│   │   ├── controller/       # REST API endpoints
+│   │   ├── dto/              # Request and Response DTOs
+│   │   ├── entity/           # JPA entities
 │   │   ├── exception/        # Centralized exception handling
 │   │   ├── repository/       # Spring Data JPA repositories
-│   │   ├── security/         # JWT filter, provider, user details
-│   │   └── service/          # Business logic, PDFBox, OpenPDF, Gemini AI
-│   ├── src/main/resources/application.properties
+│   │   ├── security/         # JWT authentication components
+│   │   └── service/          # Business logic and AI integrations
+│   ├── src/main/resources/
+│   │   └── application.properties
 │   └── pom.xml
-├── frontend/                 # React.js + Vite + Tailwind CSS + Recharts + Axios
+│
+├── frontend/                 # React.js + Vite application
 │   ├── src/
-│   │   ├── api/              # Axios client with JWT interceptor
-│   │   ├── components/       # ProtectedRoute, AppLayout sidebar shell
-│   │   ├── context/          # AuthContext
-│   │   └── pages/            # All 13 application pages
+│   │   ├── api/              # Axios client and JWT interceptor
+│   │   ├── components/       # Reusable UI components
+│   │   ├── context/          # Authentication context
+│   │   └── pages/            # Application pages
 │   └── package.json
+│
 ├── database/
-│   └── schema.sql            # Complete MySQL 8 schema & seed skills
+│   └── schema.sql            # MySQL database schema and seed data
+│
 └── README.md
 ```
 
 ---
 
-## Core Modules & Pages
+## Core Modules & Features
 
-1. **Landing Page** (`/`) — Platform overview and live Spring Boot + MySQL connectivity check.
-2. **Registration & Login** (`/register`, `/login`) — BCrypt password hashing & JWT authentication.
-3. **Personalized Dashboard** (`/dashboard`) — KPI cards, Recharts visualizations, strengths/weaknesses, missing skills, weekly learning goals, recent activity, and quick actions.
-4. **Professional Profile Builder** (`/profile`) — Contact details, career objective, education, technical skills (with proficiency & catalog), projects, internships/work experience, certifications, soft skills, achievements, and automatic completion percentage.
-5. **AI Resume Builder** (`/resume-builder`) — Auto-generate from profile, 3 ATS-friendly templates (`EXECUTIVE_NAVY`, `MODERN_INDIGO`, `CLASSIC_ATS`), live editing, live preview, optional Gemini AI summary polish, and OpenPDF download.
-6. **AI Resume Analyzer** (`/resume-analyzer`) — Upload PDF resumes (max 5MB), extract text via Apache PDFBox, analyze via Google Gemini AI with transparent scoring criteria, strengths/weaknesses, missing sections, truth-preserving bullet rewrites, and saved report history.
-7. **Career Goals** (`/career-goals`) — 9 preset career tracks + custom career goals.
-8. **AI Skill Gap Analyzer** (`/skill-gap`) — Compares profile skills vs target role, prioritizes missing skills (`BEGINNER`/`INTERMEDIATE`/`ADVANCED`) with learning order, project ideas, and Recharts coverage visualizations.
-9. **Personalized AI Career Roadmap** (`/career-roadmap`) — Phased weekly milestones, technologies, practical projects, coding practice, interview focus, and interactive milestone status tracking (`PENDING`, `IN_PROGRESS`, `COMPLETED`).
-10. **Career Progress Tracker** (`/progress`) — Completed vs pending milestones, completion progress, skill distribution charts, full activity history, and one-click recommendation regeneration.
-11. **AI Career Mentor** (`/mentor`) — Context-aware chatbot powered by Gemini AI with persistent MySQL chat history.
-12. **Settings** (`/settings`) — Account summary and password update.
+1. **Landing Page** (`/`) – Introduces the platform and provides a backend and database connectivity check.
+
+2. **Registration & Login** (`/register`, `/login`) – Secure user authentication using BCrypt password hashing and JWT-based authorization.
+
+3. **Personalized Dashboard** (`/dashboard`) – Displays career KPIs, visual analytics, strengths, weaknesses, missing skills, weekly learning goals, recent activity, and quick actions.
+
+4. **Professional Profile Builder** (`/profile`) – Allows users to manage personal details, career objectives, education, technical skills, projects, internships, work experience, certifications, soft skills, achievements, and interests. Includes an automatic profile completion percentage.
+
+5. **AI Resume Builder** (`/resume-builder`) – Generates resumes using profile information, with three ATS-friendly templates:
+   - EXECUTIVE_NAVY
+   - MODERN_INDIGO
+   - CLASSIC_ATS
+   
+   Includes live editing, resume preview, optional AI-powered summary enhancement, and PDF download.
+
+6. **AI Resume Analyzer** (`/resume-analyzer`) – Uploads PDF resumes (maximum 5 MB), extracts content using Apache PDFBox, and analyzes them using Google Gemini AI. Provides transparent scoring criteria, strengths, weaknesses, missing sections, improved bullet suggestions, and saved analysis history.
+
+7. **Career Goals** (`/career-goals`) – Offers nine preset career tracks and the ability to create custom career goals.
+
+8. **AI Skill Gap Analyzer** (`/skill-gap`) – Compares existing profile skills with the requirements of a target role. Identifies missing skills, assigns proficiency levels (BEGINNER, INTERMEDIATE, ADVANCED), and suggests learning priorities and practical projects.
+
+9. **Personalized AI Career Roadmap** (`/career-roadmap`) – Creates phased career plans with weekly milestones, technologies to learn, practical projects, coding practice, and interview preparation. Users can track milestone statuses.
+
+10. **Career Progress Tracker** (`/progress`) – Tracks completed and pending milestones, learning progress, skill distribution, and activity history.
+
+11. **AI Career Mentor** (`/mentor`) – Provides personalized career guidance through a Gemini-powered chatbot with persistent MySQL chat history.
+
+12. **Settings** (`/settings`) – Displays account information and provides password management.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, Tailwind CSS, Vite |
+| UI & Visualization | Recharts |
+| API Communication | Axios, REST APIs |
+| Backend | Java 17, Spring Boot |
+| Security | Spring Security, JWT, BCrypt |
+| Database | MySQL 8, Spring Data JPA, Hibernate |
+| AI Integration | Google Gemini AI |
+| PDF Processing | Apache PDFBox |
+| PDF Generation | OpenPDF |
+| Build Tool | Apache Maven |
 
 ---
 
 ## Windows Setup & Run Guide
 
 ### Prerequisites
-- **Java 17+** (`java -version`)
-- **Apache Maven 3.9+** (or Maven wrapper distribution)
-- **Node.js 18+ & npm** (`node -v`, `npm -v`)
-- **MySQL Server 8.0** running on `localhost:3306`
-- **Google Gemini API Key** from Google AI Studio
 
-### Step 1: Initialize MySQL Database
-Open PowerShell and run:
+Install the following before running the project:
+
+- Java 17 or later
+- Apache Maven 3.9 or later
+- Node.js 18 or later
+- npm
+- MySQL Server 8.0
+- Google Gemini API Key from [Google AI Studio](https://aistudio.google.com/)
+
+Verify the installations:
+
 ```powershell
-mysql -u root -p < d:\Projects\vidyaGuide-AI\database\schema.sql
+java -version
+mvn -version
+node -v
+npm -v
 ```
-Verify tables:
+
+### Step 1: Clone the Repository
+
+```powershell
+git clone https://github.com/NithyaPriya07/VidyaGuide-AI.git
+cd VidyaGuide-AI
+```
+
+### Step 2: Initialize the MySQL Database
+
+Make sure MySQL Server is running.
+
+Execute the database schema:
+
+```powershell
+mysql -u root -p < database/schema.sql
+```
+
+Verify the database tables:
+
 ```powershell
 mysql -u root -p -D vidyaguide_db -e "SHOW TABLES;"
 ```
 
-### Step 2: Configure Environment Variables & Run Spring Boot Backend
-In PowerShell:
+### Step 3: Configure and Run the Spring Boot Backend
+
+Open PowerShell:
+
 ```powershell
-cd d:\Projects\vidyaGuide-AI\backend
+cd backend
+```
+
+Set the required environment variables:
+
+```powershell
 $env:DB_USERNAME="root"
 $env:DB_PASSWORD="your_mysql_password"
 $env:GEMINI_API_KEY="your_google_gemini_api_key"
 $env:JWT_SECRET="YourLongSecretKeyAtLeast32CharactersLongForHS256!"
+```
 
+Run the backend:
+
+```powershell
 mvn spring-boot:run
 ```
-> If `mvn` is not on your global PATH, invoke your local Maven `mvn.cmd` (for example, `C:\Users\<USER>\.m2\wrapper\dists\apache-maven-3.9.16\...\bin\mvn.cmd spring-boot:run`).
 
-Verify backend health at `http://localhost:8080/api/health`.
+The backend runs at:
 
-### Step 3: Run React Frontend
-Open a second PowerShell window:
+```text
+http://localhost:8080
+```
+
+Check backend health:
+
+```text
+http://localhost:8080/api/health
+```
+
+### Step 4: Run the React Frontend
+
+Open a second PowerShell terminal:
+
 ```powershell
-cd d:\Projects\vidyaGuide-AI\frontend
+cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
+
+Open the application in your browser:
+
+```text
+http://localhost:5173
+```
 
 ---
 
 ## REST API Reference
 
-### Health
-- `GET /api/health` — Returns backend status, MySQL connectivity, and Gemini configuration flag.
+### 1. Health
 
-### Authentication (`/api/auth`)
-- `POST /api/auth/register` — Register new user and initialize profile.
-- `POST /api/auth/login` — Authenticate and receive JWT token.
-- `POST /api/auth/logout` — Logout endpoint.
-- `GET /api/auth/me` — Get current authenticated user summary.
-- `PUT /api/auth/password` — Change account password.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Checks backend status, database connectivity, and Gemini configuration |
 
-### Profile Builder (`/api/profile`)
-- `GET /api/profile` — Get full profile (basic info, education, skills, projects, certifications, experience).
-- `PUT /api/profile/basic` — Update basic contact, objective, soft skills, achievements, interests.
-- `GET /api/profile/skills/catalog` — List seeded skills catalog.
-- `POST /api/profile/skills` | `DELETE /api/profile/skills/{id}`
-- `POST /api/profile/education` | `PUT /api/profile/education/{id}` | `DELETE /api/profile/education/{id}`
-- `POST /api/profile/projects` | `PUT /api/profile/projects/{id}` | `DELETE /api/profile/projects/{id}`
-- `POST /api/profile/certifications` | `PUT /api/profile/certifications/{id}` | `DELETE /api/profile/certifications/{id}`
-- `POST /api/profile/experience` | `PUT /api/profile/experience/{id}` | `DELETE /api/profile/experience/{id}`
+### 2. Authentication – `/api/auth`
 
-### Resume Builder (`/api/resumes`)
-- `GET /api/resumes` — List user resumes.
-- `GET /api/resumes/{id}` — Get resume details.
-- `POST /api/resumes/generate-from-profile` — Generate resume from profile data.
-- `POST /api/resumes` | `PUT /api/resumes/{id}` | `DELETE /api/resumes/{id}`
-- `POST /api/resumes/{id}/ai-polish` — Enhance summary via Gemini AI.
-- `GET /api/resumes/{id}/pdf` — Download ATS-friendly PDF via OpenPDF.
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/register` | Register a new user |
+| POST | `/login` | Authenticate and receive JWT |
+| POST | `/logout` | Logout |
+| GET | `/me` | Get authenticated user details |
+| PUT | `/password` | Update account password |
 
-### Resume Analyzer (`/api/resume-analyzer`)
-- `POST /api/resume-analyzer/analyze` (`multipart/form-data`: `file`, `targetRole`) — Extract PDF text with Apache PDFBox and analyze via Gemini AI.
-- `GET /api/resume-analyzer/history` — List saved analysis reports.
-- `GET /api/resume-analyzer/{id}` | `DELETE /api/resume-analyzer/{id}`
+### 3. Profile Builder – `/api/profile`
 
-### Career Goals & Skill Gap (`/api/career-goals`)
-- `GET /api/career-goals` — List career goals.
-- `POST /api/career-goals` — Create/set active career goal (preset or custom).
-- `PUT /api/career-goals/{id}/activate` — Switch active goal.
-- `DELETE /api/career-goals/{id}`
-- `POST /api/career-goals/analyze-skill-gap` — Run Gemini AI skill gap analysis.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Retrieve complete profile |
+| PUT | `/basic` | Update personal and professional details |
+| GET | `/skills/catalog` | Retrieve available skills |
+| POST | `/skills` | Add a skill |
+| DELETE | `/skills/{id}` | Delete a skill |
+| POST / PUT / DELETE | `/education` and `/education/{id}` | Manage education |
+| POST / PUT / DELETE | `/projects` and `/projects/{id}` | Manage projects |
+| POST / PUT / DELETE | `/certifications` and `/certifications/{id}` | Manage certifications |
+| POST / PUT / DELETE | `/experience` and `/experience/{id}` | Manage experience |
 
-### Career Roadmap (`/api/roadmaps`)
-- `GET /api/roadmaps` — List career roadmaps.
-- `POST /api/roadmaps/generate` — Generate phased Gemini AI roadmap & weekly milestones.
-- `PATCH /api/roadmaps/milestones/{milestoneId}/status` — Update milestone status (`PENDING`, `IN_PROGRESS`, `COMPLETED`).
-- `DELETE /api/roadmaps/{id}`
+### 4. Resume Builder – `/api/resumes`
 
-### Dashboard & AI Career Mentor
-- `GET /api/dashboard` — Aggregated KPIs, charts, strengths/weaknesses, missing skills, weekly goals, and activity log.
-- `GET /api/mentor/history?sessionId=default` — Retrieve chat history.
-- `POST /api/mentor/chat` — Send message to personalized Gemini AI career mentor.
-- `DELETE /api/mentor/history?sessionId=default` — Clear chat session.
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | List user resumes |
+| GET | `/{id}` | Retrieve resume details |
+| POST | `/generate-from-profile` | Generate resume from profile |
+| POST | `/` | Create a resume |
+| PUT | `/{id}` | Update a resume |
+| DELETE | `/{id}` | Delete a resume |
+| POST | `/{id}/ai-polish` | Enhance resume summary using Gemini AI |
+| GET | `/{id}/pdf` | Download resume as PDF |
+
+### 5. Resume Analyzer – `/api/resume-analyzer`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/analyze` | Analyze uploaded PDF resume using Gemini AI |
+| GET | `/history` | Retrieve previous analysis reports |
+| GET | `/{id}` | Retrieve a specific analysis report |
+| DELETE | `/{id}` | Delete an analysis report |
+
+**Note:** The analyze endpoint accepts `multipart/form-data` with `file` and `targetRole` fields.
+
+### 6. Career Goals & Skill Gap – `/api/career-goals`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Retrieve career goals |
+| POST | `/` | Create a preset or custom career goal |
+| PUT | `/{id}/activate` | Activate a career goal |
+| DELETE | `/{id}` | Delete a career goal |
+| POST | `/analyze-skill-gap` | Analyze skill gaps using Gemini AI |
+
+### 7. Career Roadmap – `/api/roadmaps`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Retrieve career roadmaps |
+| POST | `/generate` | Generate an AI-powered career roadmap |
+| PATCH | `/milestones/{milestoneId}/status` | Update milestone status |
+| DELETE | `/{id}` | Delete a roadmap |
+
+Milestone statuses:
+
+- `PENDING`
+- `IN_PROGRESS`
+- `COMPLETED`
+
+### 8. Dashboard – `/api/dashboard`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Retrieve dashboard KPIs, analytics, strengths, weaknesses, missing skills, weekly goals, and activity history |
+
+### 9. AI Career Mentor – `/api/mentor`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/history?sessionId=default` | Retrieve chat history |
+| POST | `/chat` | Send a message to the AI career mentor |
+| DELETE | `/history?sessionId=default` | Clear chat history |
+
+---
+
+## Security & Configuration
+
+- User passwords are hashed using BCrypt.
+- JWT is used for authenticated API access.
+- Protected endpoints require valid authentication.
+- Gemini API credentials are configured on the backend and should never be exposed in frontend code.
+- Database credentials and JWT secrets should be stored in environment variables.
+- Uploaded resume files should be validated before processing.
+
+**Important:** Never commit API keys, database passwords, JWT secrets, or `.env` files to GitHub.
+
+---
+
+## Future Enhancements
+
+- More professional resume templates.
+- Additional career tracks and learning resources.
+- Advanced interview preparation and mock interviews.
+- More detailed career analytics.
+- Personalized job recommendations.
+
+---
+
+## Developer
+
+**Sudireddy Nithya Priya**
+
+B.Tech – Computer Science and Engineering
+
+- GitHub: [NithyaPriya07](https://github.com/NithyaPriya07)
+- Project Repository: [VidyaGuide AI](https://github.com/NithyaPriya07/VidyaGuide-AI)
+
+---
+
+## License
+
+This project is developed for educational and career development purposes. 
