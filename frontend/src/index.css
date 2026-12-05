@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f4f7fe;
+    color: #0f172a;
+  }
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 1rem;
+  box-shadow: 0 8px 30px rgba(11, 23, 57, 0.06);
+}
+
+.gradient-navy {
+  background: linear-gradient(135deg, #0b1739 0%, #1d4ed8 55%, #4f46e5 100%);
+}
