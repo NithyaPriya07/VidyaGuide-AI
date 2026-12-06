@@ -52,7 +52,7 @@ public class GeminiService {
 
         try {
             Map<String, Object> generationConfig = expectJson
-                    ? Map.of("temperature", 0.3, "responseMimeType", "application/json")
+                    ? Map.of("temperature", 0.0, "topP", 0.1, "topK", 1, "responseMimeType", "application/json")
                     : Map.of("temperature", 0.5);
 
             Map<String, Object> bodyMap = Map.of(

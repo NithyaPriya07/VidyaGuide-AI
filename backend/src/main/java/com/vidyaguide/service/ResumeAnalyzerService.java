@@ -57,14 +57,52 @@ public class ResumeAnalyzerService {
                 : (profile != null && profile.getTargetJobRole() != null ? profile.getTargetJobRole() : "Software Engineer");
 
         String extractedText = pdfExtractionService.extractTextFromPdf(file);
+        String normalizedIncoming = normalizeText(extractedText);
+
+        // If the exact same resume text and target role were already analyzed by this user,
+        // return consistent deterministic results matching the original analysis.
+        ResumeAnalysis matchingPrevious = analysisRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .filter(prev -> targetRole.equalsIgnoreCase(prev.getTargetJobRole())
+                        && normalizedIncoming.equals(normalizeText(prev.getExtractedText())))
+                .findFirst()
+                .orElse(null);
+
+        if (matchingPrevious != null) {
+            ResumeAnalysis copy = new ResumeAnalysis();
+            copy.setUser(user);
+            copy.setFileName(file.getOriginalFilename() != null ? file.getOriginalFilename() : "resume.pdf");
+            copy.setTargetJobRole(targetRole);
+            copy.setExtractedText(extractedText);
+            copy.setOverallScore(matchingPrevious.getOverallScore());
+            copy.setScoringCriteriaJson(matchingPrevious.getScoringCriteriaJson());
+            copy.setStrengthsJson(matchingPrevious.getStrengthsJson());
+            copy.setWeaknessesJson(matchingPrevious.getWeaknessesJson());
+            copy.setMissingSectionsJson(matchingPrevious.getMissingSectionsJson());
+            copy.setTechnicalSkillsEval(matchingPrevious.getTechnicalSkillsEval());
+            copy.setProjectEval(matchingPrevious.getProjectEval());
+            copy.setJobRelevanceEval(matchingPrevious.getJobRelevanceEval());
+            copy.setRecommendationsJson(matchingPrevious.getRecommendationsJson());
+            copy.setImprovedBulletsJson(matchingPrevious.getImprovedBulletsJson());
+            copy.setRawAnalysisSummary(matchingPrevious.getRawAnalysisSummary());
+            copy = analysisRepository.save(copy);
+
+            progressLogService.log(user, "RESUME_ANALYZED", "Analyzed Resume: " + copy.getFileName(),
+                    "Target Role: " + targetRole + " | Score: " + copy.getOverallScore() + "/100", copy.getOverallScore());
+            return toDto(copy);
+        }
 
         String systemPrompt = """
-                You are an expert technical recruiter, ATS specialist, and career coach.
-                Analyze the candidate's extracted resume text strictly and objectively for the target job role.
+                You are a strict, objective ATS (Applicant Tracking System) engine and senior technical recruiter.
+                Evaluate the resume strictly against the target job role using the full 0-20 scoring scale per criterion.
+                DO NOT default to average scores like 75 or 15/20 — differentiate sharply between weak, average, and strong resumes:
+                - 0-5 / 20: Missing, severely lacking, or irrelevant to the target role.
+                - 6-10 / 20: Basic/sparse content, lacks metrics, weak role alignment, or missing key sections.
+                - 11-15 / 20: Solid structure and relevant skills/projects, with room for stronger impact or depth.
+                - 16-20 / 20: Exceptional ATS formatting, strong target-role keyword match, and quantified results.
                 CRITICAL RULES:
                 1. Never invent experience, skills, metrics, companies, or degrees that are not present in the resume text.
                 2. For improvedBullets, rewrite existing bullets from the resume to be clearer and stronger without fabricating new accomplishments; use placeholders like [X%] only if suggesting where the candidate could add their own real metric.
-                3. Provide a transparent overallScore (0-100) backed by scoringCriteria summing up to 100 across 5 criteria (each maxScore: 20).
+                3. Score each of the 5 criteria independently out of 20 based ONLY on actual evidence in the resume text.
                 Return ONLY valid JSON matching the exact schema requested.
                 """;
 
@@ -76,38 +114,48 @@ public class ResumeAnalyzerService {
                 %s
                 \"\"\"
 
-                Return JSON with this exact structure:
+                Return JSON with this exact structure (replace placeholders with actual integer scores 0-20 and real evaluations):
                 {
-                  "overallScore": 75,
-                  "summary": "2-3 sentence executive assessment",
+                  "summary": "2-3 sentence objective executive assessment",
                   "scoringCriteria": [
-                    {"criterion": "ATS Structure & Formatting", "score": 16, "maxScore": 20, "notes": "..."},
-                    {"criterion": "Technical Skills Alignment", "score": 15, "maxScore": 20, "notes": "..."},
-                    {"criterion": "Project & Experience Impact", "score": 14, "maxScore": 20, "notes": "..."},
-                    {"criterion": "Clarity & Action Verbs", "score": 15, "maxScore": 20, "notes": "..."},
-                    {"criterion": "Section Completeness", "score": 15, "maxScore": 20, "notes": "..."}
+                    {"criterion": "ATS Structure & Formatting", "score": <int 0-20>, "maxScore": 20, "notes": "Evaluate headings, contact info, readability, ATS parseability"},
+                    {"criterion": "Technical Skills Alignment", "score": <int 0-20>, "maxScore": 20, "notes": "Evaluate exact technical skill match and depth for %s"},
+                    {"criterion": "Project & Experience Impact", "score": <int 0-20>, "maxScore": 20, "notes": "Evaluate real technical depth, ownership, and quantified outcomes"},
+                    {"criterion": "Clarity & Action Verbs", "score": <int 0-20>, "maxScore": 20, "notes": "Evaluate concise bullet phrasing and strong action verbs"},
+                    {"criterion": "Section Completeness", "score": <int 0-20>, "maxScore": 20, "notes": "Evaluate presence of Contact, Summary, Skills, Projects, Experience, Education"}
                   ],
-                  "strengths": ["..."],
-                  "weaknesses": ["..."],
-                  "missingSections": ["..."],
-                  "technicalSkillsEval": "Paragraph evaluating technical skills depth and breadth",
+                  "strengths": ["specific strength from resume"],
+                  "weaknesses": ["specific weakness or gap from resume"],
+                  "missingSections": ["missing standard ATS section if any"],
+                  "technicalSkillsEval": "Paragraph evaluating technical skills depth and breadth against %s",
                   "projectEval": "Paragraph evaluating project descriptions and impact",
                   "jobRelevanceEval": "Paragraph analyzing relevance to %s",
-                  "recommendations": ["..."],
+                  "recommendations": ["actionable recommendation"],
                   "improvedBullets": [
-                    {"original": "...", "improved": "...", "reason": "..."}
+                    {"original": "exact bullet from resume", "improved": "stronger truth-preserving rewrite", "reason": "why this improves ATS/recruiter clarity"}
                   ]
                 }
-                """.formatted(targetRole, extractedText, targetRole);
+                """.formatted(targetRole, extractedText, targetRole, targetRole, targetRole);
 
         JsonNode ai = geminiService.generateJson(systemPrompt, userPrompt);
+
+        int computedScore = 0;
+        JsonNode criteriaNode = ai.path("scoringCriteria");
+        if (criteriaNode.isArray() && !criteriaNode.isEmpty()) {
+            for (JsonNode c : criteriaNode) {
+                int s = Math.max(0, Math.min(20, c.path("score").asInt(0)));
+                computedScore += s;
+            }
+        } else {
+            computedScore = Math.max(0, Math.min(100, ai.path("overallScore").asInt(0)));
+        }
 
         ResumeAnalysis entity = new ResumeAnalysis();
         entity.setUser(user);
         entity.setFileName(file.getOriginalFilename() != null ? file.getOriginalFilename() : "resume.pdf");
         entity.setTargetJobRole(targetRole);
         entity.setExtractedText(extractedText);
-        entity.setOverallScore(Math.max(0, Math.min(100, ai.path("overallScore").asInt(0))));
+        entity.setOverallScore(Math.max(0, Math.min(100, computedScore)));
         entity.setScoringCriteriaJson(writeJson(ai.path("scoringCriteria")));
         entity.setStrengthsJson(writeJson(ai.path("strengths")));
         entity.setWeaknessesJson(writeJson(ai.path("weaknesses")));
@@ -150,6 +198,11 @@ public class ResumeAnalyzerService {
             throw new ApiException(HttpStatus.FORBIDDEN, "You do not have permission to delete this report.");
         }
         analysisRepository.delete(analysis);
+    }
+
+    private String normalizeText(String text) {
+        if (text == null) return "";
+        return text.replaceAll("\\s+", " ").trim().toLowerCase();
     }
 
     private String writeJson(JsonNode node) {

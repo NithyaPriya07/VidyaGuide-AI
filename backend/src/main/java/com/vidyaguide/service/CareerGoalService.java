@@ -123,25 +123,51 @@ public class CareerGoalService {
                 ? "None listed yet"
                 : userSkills.stream()
                 .map(us -> us.getSkill().getName() + " (" + us.getProficiency() + ", " + us.getYearsOfExperience() + " yrs)")
+                .sorted()
                 .reduce((a, b) -> a + "; " + b).orElse("");
 
         String projectsText = projects.isEmpty()
                 ? "None"
-                : projects.stream().map(p -> p.getTitle() + " [" + p.getTechStack() + "]").reduce((a, b) -> a + "; " + b).orElse("");
+                : projects.stream()
+                .map(p -> p.getTitle() + " [" + p.getTechStack() + "]")
+                .sorted()
+                .reduce((a, b) -> a + "; " + b).orElse("");
 
         String expText = experiences.isEmpty()
                 ? "None"
-                : experiences.stream().map(e -> e.getJobTitle() + " at " + e.getCompany() + " (" + e.getType() + ")").reduce((a, b) -> a + "; " + b).orElse("");
+                : experiences.stream()
+                .map(e -> e.getJobTitle() + " at " + e.getCompany() + " (" + e.getType() + ")")
+                .sorted()
+                .reduce((a, b) -> a + "; " + b).orElse("");
 
         String eduText = educations.isEmpty()
                 ? "Not specified"
-                : educations.stream().map(ed -> ed.getDegree() + " in " + ed.getFieldOfStudy()).reduce((a, b) -> a + "; " + b).orElse("");
+                : educations.stream()
+                .map(ed -> ed.getDegree() + " in " + ed.getFieldOfStudy())
+                .sorted()
+                .reduce((a, b) -> a + "; " + b).orElse("");
+
+        String softSkillsText = profile != null && profile.getSoftSkills() != null ? profile.getSoftSkills().trim() : "None";
+        String fingerprint = Integer.toHexString((goal.getTargetRole().toLowerCase() + "|" + goal.getCurrentLevel()
+                + "|" + eduText + "|" + currentSkillsText + "|" + projectsText + "|" + expText + "|" + softSkillsText).hashCode());
+
+        // If profile & goal haven't changed since the last skill gap analysis, return deterministic cached result
+        if (goal.getSkillGapJson() != null && !goal.getSkillGapJson().isBlank()) {
+            try {
+                SkillGapResultDto existing = objectMapper.readValue(goal.getSkillGapJson(), SkillGapResultDto.class);
+                if (fingerprint.equals(existing.getProfileFingerprint())) {
+                    return toDto(goal);
+                }
+            } catch (Exception ignored) {
+            }
+        }
 
         String systemPrompt = """
                 You are an expert technical career strategist and hiring bar assessor.
-                Compare the candidate's current skills and background against real industry expectations for the target job role.
+                Compare the candidate's current skills and background objectively against real industry expectations for the target job role.
                 Classify every skill strictly as BEGINNER, INTERMEDIATE, or ADVANCED.
                 Recommend the exact learning order (1, 2, 3...) and suggest concrete practical projects for each missing skill.
+                DO NOT use placeholder numbers — compute coverage percentages (0-100) honestly from the candidate's actual skills, projects, and experience.
                 Return ONLY valid JSON matching the exact schema requested.
                 """;
 
@@ -154,29 +180,28 @@ public class CareerGoalService {
                 Experience/Internships: %s
                 Soft Skills: %s
 
-                Return strictly JSON:
+                Return strictly JSON (replace placeholders with objective 0-100 scores and real evaluations):
                 {
                   "targetRole": "%s",
-                  "readinessScore": 58,
-                  "summary": "2-3 sentence skill gap assessment",
+                  "summary": "2-3 sentence objective skill gap assessment",
                   "matchedSkills": [
-                    {"name": "Java", "userLevel": "INTERMEDIATE", "requiredLevel": "ADVANCED", "notes": "Solid foundation; deepen concurrency & JVM tuning"}
+                    {"name": "skill the candidate actually has", "userLevel": "BEGINNER|INTERMEDIATE|ADVANCED", "requiredLevel": "BEGINNER|INTERMEDIATE|ADVANCED", "notes": "gap or mastery note"}
                   ],
                   "missingSkills": [
                     {
-                      "name": "Docker",
-                      "level": "INTERMEDIATE",
-                      "importance": "Why Docker is essential for this role",
+                      "name": "missing skill name",
+                      "level": "BEGINNER|INTERMEDIATE|ADVANCED",
+                      "importance": "Why this skill is essential for %s",
                       "learnOrder": 1,
-                      "practicalProjects": ["Containerize a Spring Boot + MySQL app with Docker Compose"]
+                      "practicalProjects": ["Concrete project idea"]
                     }
                   ],
                   "categoryBreakdown": [
-                    {"category": "Core Languages", "userCoverage": 75, "requiredLevel": 90},
-                    {"category": "Frameworks", "userCoverage": 60, "requiredLevel": 85},
-                    {"category": "Databases", "userCoverage": 50, "requiredLevel": 80},
-                    {"category": "Cloud & DevOps", "userCoverage": 20, "requiredLevel": 70},
-                    {"category": "System Design & Testing", "userCoverage": 30, "requiredLevel": 75}
+                    {"category": "Core Languages", "userCoverage": <int 0-100>, "requiredLevel": <int 0-100>},
+                    {"category": "Frameworks", "userCoverage": <int 0-100>, "requiredLevel": <int 0-100>},
+                    {"category": "Databases", "userCoverage": <int 0-100>, "requiredLevel": <int 0-100>},
+                    {"category": "Cloud & DevOps", "userCoverage": <int 0-100>, "requiredLevel": <int 0-100>},
+                    {"category": "System Design & Testing", "userCoverage": <int 0-100>, "requiredLevel": <int 0-100>}
                   ]
                 }
                 """.formatted(
@@ -186,7 +211,8 @@ public class CareerGoalService {
                 currentSkillsText,
                 projectsText,
                 expText,
-                profile != null ? String.valueOf(profile.getSoftSkills()) : "None",
+                softSkillsText,
+                goal.getTargetRole(),
                 goal.getTargetRole()
         );
 
@@ -196,6 +222,26 @@ public class CareerGoalService {
             if (result.getTargetRole() == null || result.getTargetRole().isBlank()) {
                 result.setTargetRole(goal.getTargetRole());
             }
+            // Compute deterministic readinessScore from categoryBreakdown coverage vs required
+            int computedReadiness = 0;
+            if (result.getCategoryBreakdown() != null && !result.getCategoryBreakdown().isEmpty()) {
+                double sumRatio = 0.0;
+                for (SkillGapResultDto.CategoryMetric m : result.getCategoryBreakdown()) {
+                    int userCov = m.getUserCoverage() != null ? Math.max(0, Math.min(100, m.getUserCoverage())) : 0;
+                    int req = m.getRequiredLevel() != null && m.getRequiredLevel() > 0 ? m.getRequiredLevel() : 100;
+                    sumRatio += Math.min(1.0, userCov / (double) req);
+                }
+                computedReadiness = (int) Math.round((sumRatio / result.getCategoryBreakdown().size()) * 100.0);
+            } else {
+                int matched = result.getMatchedSkills() != null ? result.getMatchedSkills().size() : 0;
+                int missing = result.getMissingSkills() != null ? result.getMissingSkills().size() : 0;
+                if (matched + missing > 0) {
+                    computedReadiness = (int) Math.round((matched * 100.0) / (matched + missing));
+                }
+            }
+            result.setReadinessScore(Math.max(0, Math.min(100, computedReadiness)));
+            result.setProfileFingerprint(fingerprint);
+
             goal.setSkillGapJson(objectMapper.writeValueAsString(result));
             goal = careerGoalRepository.save(goal);
 

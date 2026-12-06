@@ -6,6 +6,7 @@ public class SkillGapResultDto {
     private String targetRole;
     private Integer readinessScore;
     private String summary;
+    private String profileFingerprint;
     private List<MatchedSkillItem> matchedSkills;
     private List<MissingSkillItem> missingSkills;
     private List<CategoryMetric> categoryBreakdown;
@@ -64,6 +65,8 @@ public class SkillGapResultDto {
     public void setReadinessScore(Integer readinessScore) { this.readinessScore = readinessScore; }
     public String getSummary() { return summary; }
     public void setSummary(String summary) { this.summary = summary; }
+    public String getProfileFingerprint() { return profileFingerprint; }
+    public void setProfileFingerprint(String profileFingerprint) { this.profileFingerprint = profileFingerprint; }
     public List<MatchedSkillItem> getMatchedSkills() { return matchedSkills; }
     public void setMatchedSkills(List<MatchedSkillItem> matchedSkills) { this.matchedSkills = matchedSkills; }
     public List<MissingSkillItem> getMissingSkills() { return missingSkills; }
