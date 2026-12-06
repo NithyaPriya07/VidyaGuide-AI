@@ -26,6 +26,15 @@ public class UserPrincipal implements UserDetails {
         this.active = user.isActive();
     }
 
+    public UserPrincipal(Long id, String fullName, String email, String role) {
+        this.id = id;
+        this.fullName = fullName;
+        this.email = email;
+        this.passwordHash = "";
+        this.role = role != null ? role : "ROLE_USER";
+        this.active = true;
+    }
+
     public Long getId() {
         return id;
     }

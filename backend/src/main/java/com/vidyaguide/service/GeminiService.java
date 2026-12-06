@@ -65,7 +65,7 @@ public class GeminiService {
 
             List<String> candidateModels = new java.util.ArrayList<>();
             candidateModels.add(model);
-            for (String fallback : List.of("gemini-flash-latest", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite")) {
+            for (String fallback : List.of("gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash")) {
                 if (!candidateModels.contains(fallback)) {
                     candidateModels.add(fallback);
                 }
@@ -77,7 +77,7 @@ public class GeminiService {
                 String endpoint = String.format("%s/%s:generateContent?key=%s", baseUrl, currentModel, apiKey.trim());
                 HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(endpoint))
-                        .timeout(Duration.ofSeconds(30))
+                        .timeout(Duration.ofSeconds(20))
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                         .build();

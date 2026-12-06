@@ -9,7 +9,7 @@ export function AuthProvider({ children }) {
     return saved ? JSON.parse(saved) : null;
   });
   const [token, setToken] = useState(() => localStorage.getItem('vidyaguide_token'));
-  const [loading, setLoading] = useState(Boolean(localStorage.getItem('vidyaguide_token')));
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('vidyaguide_token') && !localStorage.getItem('vidyaguide_user')));
 
   const refreshUser = useCallback(async () => {
     const currentToken = localStorage.getItem('vidyaguide_token');
