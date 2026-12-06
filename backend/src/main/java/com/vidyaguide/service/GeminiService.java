@@ -33,7 +33,8 @@ public class GeminiService {
     public GeminiService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
         this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(20))
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(10))
                 .build();
     }
 
@@ -71,29 +72,40 @@ public class GeminiService {
             }
 
             HttpResponse<String> lastResponse = null;
+            Exception lastException = null;
             for (String currentModel : candidateModels) {
                 String endpoint = String.format("%s/%s:generateContent?key=%s", baseUrl, currentModel, apiKey.trim());
                 HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(endpoint))
-                        .timeout(Duration.ofSeconds(60))
+                        .timeout(Duration.ofSeconds(30))
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                         .build();
 
-                lastResponse = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-                int code = lastResponse.statusCode();
-                if (code >= 200 && code < 300) {
-                    break;
-                }
-                if (code != 404 && code != 429 && code != 503) {
-                    throw new ApiException(
-                            HttpStatus.BAD_GATEWAY,
-                            "Gemini API returned status " + code + ": " + extractErrorMessage(lastResponse.body())
-                    );
+                try {
+                    lastResponse = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                    int code = lastResponse.statusCode();
+                    if (code >= 200 && code < 300) {
+                        lastException = null;
+                        break;
+                    }
+                    if (code != 404 && code != 429 && code != 503) {
+                        throw new ApiException(
+                                HttpStatus.BAD_GATEWAY,
+                                "Gemini API returned status " + code + ": " + extractErrorMessage(lastResponse.body())
+                        );
+                    }
+                } catch (ApiException ex) {
+                    throw ex;
+                } catch (Exception ex) {
+                    lastException = ex;
                 }
             }
 
             if (lastResponse == null || lastResponse.statusCode() < 200 || lastResponse.statusCode() >= 300) {
+                if (lastException != null && lastResponse == null) {
+                    throw new ApiException(HttpStatus.BAD_GATEWAY, "Failed to communicate with Gemini AI: " + lastException.getMessage());
+                }
                 int code = lastResponse != null ? lastResponse.statusCode() : 502;
                 String msg = lastResponse != null ? extractErrorMessage(lastResponse.body()) : "No response";
                 throw new ApiException(HttpStatus.BAD_GATEWAY, "Gemini API returned status " + code + ": " + msg);
