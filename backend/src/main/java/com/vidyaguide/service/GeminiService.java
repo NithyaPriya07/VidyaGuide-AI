@@ -24,7 +24,7 @@ public class GeminiService {
     @Value("${app.gemini.api-key:}")
     private String apiKey;
 
-    @Value("${app.gemini.model:gemini-flash-latest}")
+    @Value("${app.gemini.model:gemini-3.5-flash-lite}")
     private String model;
 
     @Value("${app.gemini.base-url:https://generativelanguage.googleapis.com/v1beta/models}")
@@ -65,7 +65,7 @@ public class GeminiService {
 
             List<String> candidateModels = new java.util.ArrayList<>();
             candidateModels.add(model);
-            for (String fallback : List.of("gemini-flash-lite-latest", "gemini-3.5-flash-lite", "gemini-flash-latest", "gemini-3.8-flash")) {
+            for (String fallback : List.of("gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-3.6-flash")) {
                 if (!candidateModels.contains(fallback)) {
                     candidateModels.add(fallback);
                 }
@@ -74,10 +74,11 @@ public class GeminiService {
             HttpResponse<String> lastResponse = null;
             Exception lastException = null;
             for (String currentModel : candidateModels) {
+                lastResponse = null;
                 String endpoint = String.format("%s/%s:generateContent?key=%s", baseUrl, currentModel, apiKey.trim());
                 HttpRequest request = HttpRequest.newBuilder()
                         .uri(URI.create(endpoint))
-                        .timeout(Duration.ofSeconds(20))
+                        .timeout(Duration.ofSeconds(25))
                         .header("Content-Type", "application/json")
                         .POST(HttpRequest.BodyPublishers.ofString(requestBody))
                         .build();
